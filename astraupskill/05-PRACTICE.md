@@ -1,15 +1,40 @@
 # Practice
 
-Exercise one: an existing hidden review is edited by its author. Predict rating/title/body and visibility.
+Answers are in 06. Keep `bagel-intel-platform/src/lib/data.ts` open.
 
-Exercise two: a new review is inserted. Where does visible initial state come from?
+**Exercise 1 — hidden edit.**
+**Goal:** predict the edit branch.
+An admin hid a review; its author edits rating, title and body.
+**Check:** the new content values, `is_hidden`, `helpful_count`, open flags, and whether the review
+shows on the public shop page.
 
-Exercise three: a reviewer proposes keeping `is_hidden = 0` “so edited content is fresh.” Explain which authority owns this field.
+**Exercise 2 — initial visibility.**
+**Goal:** find every source of the "visible" default.
+**Check:** name both the SQL literal and the schema default, with lines.
 
-Exercise four: inspect the existing lookup `WHERE user_id = ? AND shop_id = ?`. What uniqueness behavior does it imply? State the database assumption required.
+**Exercise 3 — authority.**
+**Goal:** argue from ownership.
+A reviewer proposes keeping `is_hidden = 0` in the UPDATE "so edited content is reviewed fresh".
+**Check:** say who owns the field, what the proposal would let an author do to the shop's score,
+and what a correct "re-review on edit" design would write instead.
 
-Exercise five: design a live test with hidden row, author edit, and admin unhide. Expected sequence: hidden remains hidden after author edit; explicit admin operation changes it. Name missing pure-harness evidence: real SQL execution, session auth, and ranking output.
+**Exercise 4 — uniqueness.**
+**Goal:** connect the lookup to the schema.
+**Check:** state what `WHERE user_id = ? AND shop_id = ?` implies and quote the database constraint
+that guarantees it.
 
-Exercise six: explain why removing ranking recalculation would be a bad test shortcut. Review content affects ranking aggregates, so the production side effect is part of the call contract even though this regression targets visibility.
+**Exercise 5 — live test plan.**
+**Goal:** design what the VM harness cannot do.
+**Check:** a sequence — seed hidden review, author edit through `submitReviewAction`, assert still
+hidden; admin restore through `adminModerateReviewAction`, assert visible and flags resolved — plus
+a list of evidence the current harness lacks.
 
+**Exercise 6 — the ranking shortcut.**
+**Goal:** keep side effects in the contract.
+**Check:** explain why removing `recalculateRankings` from `upsertReview` to simplify the test would
+be wrong, and what the current harness actually exercises of it.
 
+**Exercise 7 — authentication review.**
+**Goal:** look beyond the patch.
+Read `bagel-intel-platform/src/app/actions.ts:189-200` and `bagel-intel-platform/src/app/page.tsx:24`.
+**Check:** who can become an admin, and how many clicks it takes.

@@ -88,6 +88,8 @@ Purpose:
 
 - handle suspicious or inappropriate reviews
 
+How it works: `moderateReview` (`src/lib/data.ts:1119-1125`) sets `is_hidden`, marks every flag on that review resolved, and recalculates rankings, because hidden reviews are excluded from scoring (`src/lib/data.ts:655`). Author edits go through `upsertReview`, whose UPDATE does not touch `is_hidden` (`src/lib/data.ts:555-558`), so a hidden review stays hidden after its author edits it. An edit does not reopen the review for moderation either; its flags stay resolved.
+
 ### Source management
 
 Purpose:

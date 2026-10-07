@@ -106,7 +106,15 @@ Look for places where:
 - a mutation function is callable without an action-level guard
 - role checks happen in the UI but not on the server
 
-This codebase is pretty clean here, but these are exactly the places to inspect.
+The admin actions themselves are guarded: each one calls `requireAdmin()` (`src/lib/auth.ts:98-102`) before touching data. But the guard is only as strong as the way admin sessions are created, and here there is a hole:
+
+- `demoAdminLoginAction` (`src/app/actions.ts:189-200`) signs the caller in as the seeded admin `eva.ross@example.com` using a hard-coded password.
+- The public home page renders a form bound to it (`src/app/page.tsx:24`).
+- So any visitor becomes an admin with one click, and every `requireAdmin()` check then passes.
+
+Every seeded user also shares a single bcrypt hash (`src/lib/data.ts:113`). This is acceptable for a local demo and must be removed before the app is reachable by anyone else. It is a good example of the rule above: the server-side check exists, but the identity it trusts was handed out for free.
+
+The ownership side is cleaner. `submitReviewAction` takes the user id from the session (`src/app/actions.ts:92`, `:106`), never from the form, so a user can only create or edit their own review. Since the review-moderation fix, editing a review no longer resets `is_hidden` (`src/lib/data.ts:555-558`), so an author cannot undo a moderator's decision by saving.
 
 ## Sensitive Operations In This Project
 
